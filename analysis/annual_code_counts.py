@@ -40,7 +40,7 @@ all_snomed_codes_in_interval = clinical_events.where(
 
 measures.define_measure(
     name="all_migration_codes_vs_all_snomed_codes", 
-    numerator=migration_codes_in_interval_excl_date_of_uk_entry.count_for_patient(),
+    numerator=migration_codes_in_interval_incl_date_of_uk_entry.count_for_patient(),
     denominator=all_snomed_codes_in_interval.exists_for_patient(),
     intervals=years(15).starting_on("2011-08-01"))
 
