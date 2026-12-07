@@ -170,15 +170,11 @@ code,term
 211641000000108,Interpreter needed - Polish
 211671000000102,Interpreter needed - Polish
 2672691000000101,Dari language interpreter needed
-276161000000101,Interpreter not available
-276171000000108,Interpreter not available 
-276181000000105,Interpreter not available 
 303601000000100,Telephone interpreting service used
 314430004,Presence of interpreter
 314431000,Interpreter present
 315593009,Need for interpreter
 315594003,Interpreter needed
-343671000000102,English language interpreter needed
 343701000000103,Finnish language interpreter needed
 343711000000101,Flemish language interpreter needed
 343771000000106,Kutchi language interpreter needed
@@ -445,9 +441,7 @@ code,term
 369351000000108,Interpreter needed 
 370261000000100,Interpreter needed 
 370271000000107,Interpreter needed 
-413309001,No adult family member literate in English
 423785008,Provision of interpreter/translator services
-426201006,Interpreter not available
 445075008,Request for language interpreter service
 521521000000104,Request for language interpreter service
 621391000124107,Referral to English as a second language program

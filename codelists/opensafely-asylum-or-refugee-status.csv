@@ -16,6 +16,10 @@ code,term
 306211000000109,Failed asylum seeker
 306221000000103,Application for Asylum declined 
 306231000000101,Application for Asylum declined 
+3164211000000100,Refugee Health Screener-15
+3164221000000106,Assessment using Refugee Health Screener-15
+3164231000000108,Refugee Health Screener-15 total score
+3164241000000104,Assessment using Refugee Health Screener-15 declined
 389297006,Refugee
 389298001,Asylum seeker
 390033009,Asylum seeker

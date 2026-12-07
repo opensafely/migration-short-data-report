@@ -1,11 +1,11 @@
 opensafely/ethnicity-snomed-0removed/22911876/
-opensafely/migration-status/459d112c/
-opensafely/born-outside-the-uk/51089538/
+opensafely/migration-status/6b8056fe/
+opensafely/born-outside-the-uk/1d9f3d69/
 opensafely/immigration-status-excl-refugee-asylum/6a18086d/
-opensafely/asylum-or-refugee-status/209cb9e0/
-opensafely/english-not-main-language/2db2f6cf/
-opensafely/interpreter-required/46c26a04/
+opensafely/asylum-or-refugee-status/3c14308a/
+opensafely/english-not-main-language/048fca34/
+opensafely/interpreter-required/07428a2a/
 opensafely/british-ethnicities/6a897fb0/
-opensafely/trafficking-and-modern-slavery/0074bbad
+opensafely/trafficking-and-modern-slavery/6e3316f4/
 opensafely/born-in-the-uk/6225f7e6/
 opensafely/date-of-uk-entry/64964d8a/
