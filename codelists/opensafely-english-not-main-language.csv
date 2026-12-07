@@ -254,7 +254,6 @@ code,term
 297470006,Celtic language
 297471005,Brythonic Celtic language
 297472003,Breton language
-297474002,Goidelic Celtic language
 297475001,Irish Gaelic language
 297477009,Germanic language
 297478004,Northern Germanic language
@@ -711,7 +710,7 @@ code,term
 315568007,Main spoken language Cantonese
 315569004,Main spoken language Czech
 315571004,Main spoken language French
-315572006,Main spoken language Gujerati
+315572006,Main spoken language Gujarati
 315574007,Main spoken language Hausa
 315575008,Main spoken language Hindi
 315576009,Main spoken language Iba
@@ -987,7 +986,6 @@ code,term
 359041000000101,Main spoken language Zulu 
 359051000000103,Main spoken language Zulu 
 359081000000109,Main spoken language N - Z
-359091000000106,Main spoken language A - M
 369541000000100,Main spoken language Bulgarian 
 370721000000100,Main spoken language Bulgarian 
 392702006,Main spoken language Kurdish
@@ -1042,7 +1040,6 @@ code,term
 439317008,Inuktitut language
 439399007,Southern Sotho language
 439766008,Kutchi language
-439813003,Gaelic language
 439997000,Romansh language
 440162008,Bislama language
 440684009,Brawa language
@@ -1365,8 +1362,6 @@ code,term
 85931000000101,Main spoken language Igbo
 910241000000102,First language not English
 910251000000104,First language not English 
-945161000000108,Difficulty understanding verbal language
-945211000000103,Does not understand verbal language 
 94601000000103,Main spoken language Italian
 94611000000101,Main spoken language German
 94621000000107,Main spoken language Albanian
@@ -1398,7 +1393,6 @@ code,term
 94891000000106,Main spoken language Tagalog
 94901000000107,Main spoken language Thai
 94911000000109,Main spoken language Tigrinya
-950951000000102,Does not comprehend language 
 970441000000105,Main spoken language Avaric
 970451000000108,Main spoken language Avestan
 970461000000106,Main spoken language Bambara
@@ -1447,7 +1441,6 @@ code,term
 974821000000105,Main spoken language T - Z
 974831000000107,Main spoken language N - S
 974841000000103,Main spoken language G - M
-974851000000100,Main spoken language A - F
 99471000000105,Main spoken language Italian
 99481000000107,Main spoken language German
 99491000000109,Main spoken language Albanian

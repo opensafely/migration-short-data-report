@@ -27,6 +27,7 @@ code,term
 1332075009,Dan language
 1332076005,Mandingo language
 1332077001,Mandinka language
+1352008001,Residence permit for foreign citizen status
 1364151000000105,Immigration Removal Centre Assessment Toolkit discharge planning screening
 1364171000000101,Immigration Removal Centre Assessment Toolkit discharge planning screening declined
 1364221000000109,Immigration Removal Centre Assessment Toolkit reception screening
@@ -1544,7 +1545,7 @@ code,term
 315568007,Main spoken language Cantonese
 315569004,Main spoken language Czech
 315571004,Main spoken language French
-315572006,Main spoken language Gujerati
+315572006,Main spoken language Gujarati
 315574007,Main spoken language Hausa
 315575008,Main spoken language Hindi
 315576009,Main spoken language Iba
@@ -1564,7 +1565,12 @@ code,term
 315590007,Born in Yemen
 315593009,Need for interpreter
 315594003,Interpreter needed
+3164211000000100,Refugee Health Screener-15
+3164221000000106,Assessment using Refugee Health Screener-15
+3164231000000108,Refugee Health Screener-15 total score
+3164241000000104,Assessment using Refugee Health Screener-15 declined
 336351000000106,Migrant worker - National Public Health Classification
+34051000087100,Citizenship status
 341651000000107,Born in former Yugoslav Republic of Macedonia
 341661000000105,Born in former Yugoslav Republic of Macedonia 
 341671000000103,Born in former Yugoslav Republic of Macedonia 
@@ -1853,7 +1859,6 @@ code,term
 359041000000101,Main spoken language Zulu 
 359051000000103,Main spoken language Zulu 
 359081000000109,Main spoken language N - Z
-359091000000106,Main spoken language A - M
 359621000000100,Interpreter needed for language N-Z
 359631000000103,Interpreter needed for language A-M
 359641000000107,Mongolian language interpreter needed
@@ -2764,7 +2769,6 @@ code,term
 974821000000105,Main spoken language T - Z
 974831000000107,Main spoken language N - S
 974841000000103,Main spoken language G - M
-974851000000100,Main spoken language A - F
 974861000000102,Interpreter needed for language T - Z
 974871000000109,Interpreter needed for language N - S
 974881000000106,Interpreter needed for language G - M

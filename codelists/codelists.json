@@ -1,11 +1,5 @@
 {
   "files": {
-    "opensafely-date-of-uk-entry.csv": {
-      "id": "opensafely/date-of-uk-entry/64964d8a",
-      "url": "https://www.opencodelists.org/codelist/opensafely/date-of-uk-entry/64964d8a/",
-      "downloaded_at": "2026-10-22 11:45:41.465630+00:00Z",
-      "sha": "b0ff7e0849145ea32f7bf6233dd8eb04e0958cf3"
-    },
     "opensafely-ethnicity-snomed-0removed.csv": {
       "id": "opensafely/ethnicity-snomed-0removed/22911876",
       "url": "https://www.opencodelists.org/codelist/opensafely/ethnicity-snomed-0removed/22911876/",
@@ -13,16 +7,16 @@
       "sha": "d95a2f826299563aa57f6fa99009e6e13a65151b"
     },
     "opensafely-migration-status.csv": {
-      "id": "opensafely/migration-status/459d112c",
-      "url": "https://www.opencodelists.org/codelist/opensafely/migration-status/459d112c/",
-      "downloaded_at": "2026-08-03 12:16:00.993076Z",
-      "sha": "c83a36473a68705f30c337867ea4a5c6f8f4066f"
+      "id": "opensafely/migration-status/6b8056fe",
+      "url": "https://www.opencodelists.org/codelist/opensafely/migration-status/6b8056fe/",
+      "downloaded_at": "2026-12-07 14:39:14.359457+00:00Z",
+      "sha": "62350975146a45bea80e188e89f4fed5b28879af"
     },
     "opensafely-born-outside-the-uk.csv": {
-      "id": "opensafely/born-outside-the-uk/51089538",
-      "url": "https://www.opencodelists.org/codelist/opensafely/born-outside-the-uk/51089538/",
-      "downloaded_at": "2026-03-26 16:04:16.527826Z",
-      "sha": "9029f3a1e72f92754b2e324b871a25801bde4e61"
+      "id": "opensafely/born-outside-the-uk/1d9f3d69",
+      "url": "https://www.opencodelists.org/codelist/opensafely/born-outside-the-uk/1d9f3d69/",
+      "downloaded_at": "2026-12-07 14:41:46.580700+00:00Z",
+      "sha": "a34a5ec3362ffff05ae0fcb5d680f4eb55470c4d"
     },
     "opensafely-immigration-status-excl-refugee-asylum.csv": {
       "id": "opensafely/immigration-status-excl-refugee-asylum/6a18086d",
@@ -31,22 +25,22 @@
       "sha": "74bb584b67e52636941b4a3578b0a1a5a58790b2"
     },
     "opensafely-asylum-or-refugee-status.csv": {
-      "id": "opensafely/asylum-or-refugee-status/209cb9e0",
-      "url": "https://www.opencodelists.org/codelist/opensafely/asylum-or-refugee-status/209cb9e0/",
-      "downloaded_at": "2025-12-16 13:33:27.752510Z",
-      "sha": "ecd46bc32ff596afcb298dc249588fbe0efc907b"
+      "id": "opensafely/asylum-or-refugee-status/3c14308a",
+      "url": "https://www.opencodelists.org/codelist/opensafely/asylum-or-refugee-status/3c14308a/",
+      "downloaded_at": "2026-12-07 14:41:46.779420+00:00Z",
+      "sha": "5898d3aa4d0d4d0eb2fa12d76d5ad60b689c3bfb"
     },
     "opensafely-english-not-main-language.csv": {
-      "id": "opensafely/english-not-main-language/2db2f6cf",
-      "url": "https://www.opencodelists.org/codelist/opensafely/english-not-main-language/2db2f6cf/",
-      "downloaded_at": "2026-08-03 12:16:01.555675Z",
-      "sha": "5946d7896fc087ea9853a0877a787cf89a7246bf"
+      "id": "opensafely/english-not-main-language/048fca34",
+      "url": "https://www.opencodelists.org/codelist/opensafely/english-not-main-language/048fca34/",
+      "downloaded_at": "2026-12-07 14:41:46.856946+00:00Z",
+      "sha": "05951b8eebb5ba1b11619ca16979cbbcc1d44ea4"
     },
     "opensafely-interpreter-required.csv": {
-      "id": "opensafely/interpreter-required/46c26a04",
-      "url": "https://www.opencodelists.org/codelist/opensafely/interpreter-required/46c26a04/",
-      "downloaded_at": "2026-08-03 12:16:01.777824Z",
-      "sha": "5c17d81096990234b1917cfafcb76f64feec69d5"
+      "id": "opensafely/interpreter-required/07428a2a",
+      "url": "https://www.opencodelists.org/codelist/opensafely/interpreter-required/07428a2a/",
+      "downloaded_at": "2026-12-07 14:41:46.942897+00:00Z",
+      "sha": "3c305128cafa52f125ff16dfcaf33078e294cc59"
     },
     "opensafely-british-ethnicities.csv": {
       "id": "opensafely/british-ethnicities/6a897fb0",
@@ -55,16 +49,22 @@
       "sha": "b29fb0154f75840482e61f4a66d62af208b31529"
     },
     "opensafely-trafficking-and-modern-slavery.csv": {
-      "id": "opensafely/trafficking-and-modern-slavery/0074bbad",
-      "url": "https://www.opencodelists.org/codelist/opensafely/trafficking-and-modern-slavery/0074bbad/",
-      "downloaded_at": "2026-03-26 16:04:16.998062Z",
-      "sha": "c315d06d1b78dd3b77630e6b38a700338b763b45"
+      "id": "opensafely/trafficking-and-modern-slavery/6e3316f4",
+      "url": "https://www.opencodelists.org/codelist/opensafely/trafficking-and-modern-slavery/6e3316f4/",
+      "downloaded_at": "2026-12-07 14:41:47.271809+00:00Z",
+      "sha": "6fc084daee584e59715bd376e1cb8de05017680b"
     },
     "opensafely-born-in-the-uk.csv": {
       "id": "opensafely/born-in-the-uk/6225f7e6",
       "url": "https://www.opencodelists.org/codelist/opensafely/born-in-the-uk/6225f7e6/",
       "downloaded_at": "2026-07-22 09:03:28.597271Z",
       "sha": "e5150384c2d29110330fe723688c2e0aec6a947d"
+    },
+    "opensafely-date-of-uk-entry.csv": {
+      "id": "opensafely/date-of-uk-entry/64964d8a",
+      "url": "https://www.opencodelists.org/codelist/opensafely/date-of-uk-entry/64964d8a/",
+      "downloaded_at": "2026-10-22 11:45:41.465630+00:00Z",
+      "sha": "b0ff7e0849145ea32f7bf6233dd8eb04e0958cf3"
     }
   }
 }

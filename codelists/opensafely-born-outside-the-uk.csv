@@ -1,6 +1,5 @@
 code,term
 1193634005,Born in Cabo Verde
-138451002,Country of birth (European)
 138452009,Born in Albania
 138453004,Born in Andorra
 138454005,Born in Austria
@@ -203,7 +202,6 @@ code,term
 138657007,Born in Tuvala
 138658002,Born in Vanuatu
 138659005,Born in Western Samoa
-161180000,Country of birth (European)
 161181001,Born in Albania
 161182008,Born in Andorra
 161183003,Born in Austria
@@ -410,7 +408,6 @@ code,term
 206981000000101,Born in Eritrea
 206991000000104,Born in Eritrea
 2816171000000106,Born in South Sudan
-315355003,Country of birth - European
 315356002,Country of birth - Asian
 315357006,Country of birth - American continent
 315358001,Country of birth - African
@@ -707,7 +704,6 @@ code,term
 919901000000103,Born in Guadeloupe 
 919911000000101,Born in Guam
 919921000000107,Born in Guam 
-919931000000109,Born in Guernsey
 919991000000105,Born in Federated States of Micronesia
 920001000000101,Born in Federated States of Micronesia 
 920011000000104,Born in Marshall Islands
