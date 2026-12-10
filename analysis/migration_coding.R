@@ -1,5 +1,5 @@
 ###################################################
-# This script describes migration coding 
+# This script describes migration coding by migration status
 #
 # Author: Yamina Boukari
 #   Bennett Institute for Applied Data Science
@@ -7,19 +7,36 @@
 #
 ###################################################
 
+# This script summarises:
+#   1) the number of individuals in each migration status group
+#   2) the number of individuals with migration-related codes
+#   3) the total number of migration-related codes
+#   4) the distribution of the number of migration-related codes
+#      among all individuals and among those with at least one code
+#   5) the time from first practice registration to first migration code
+#   6) the time from birth to first migration code
+#
+# Summary statistics are suppressed where they are based on
+# seven or fewer individuals.
+
+# Load packages
+
 library(tidyverse)
-library(lubridate)
 library(here)
 library(arrow)
-library(skimr)
 library(fs)
 
-## Create output directory
+# Create output directory
+
 output_dir <- here::here("output", "tables")
 fs::dir_create(output_dir)
 
+# Define input and output files
+
 cohort_file <- "output/cohorts/full_study_cohort.arrow"
 output_file <- "output/tables/migration_coding_summary.csv"
+
+# Import dataset
 
 cohort <- read_feather(cohort_file) %>%
   mutate(
@@ -29,120 +46,247 @@ cohort <- read_feather(cohort_file) %>%
     )
   )
 
-# vars_to_summarise <- c(
-#   "year_of_birth_band",
-#   "sex",
-#   "region",
-#   "latest_ethnicity_6_level_group",
-#   "imd_quintile"
-# )
+# Define variables describing time to first migration code
 
-mig_vars <- c(
-  "mig_status_3_cat_withdoe")
+timing_vars <- c(
+  "time_from_1st_pracreg_first_migration_code_days_withdoe",
+  "time_from_1st_pracreg_first_migration_code_months_withdoe",
+  "time_from_birth_first_migration_code_days_withdoe",
+  "time_from_birth_first_migration_code_months_withdoe"
+)
+
+# #############################################################################
+# Functions for statistical disclosure control
+# #############################################################################
+
+# Rounding function taken from:
+# https://github.com/opensafely/death-report/blob/main/analysis/Table_DoD.R
+# (accessed 19/01/26)
+
+## retain counts of zero, suppress counts between 1 and 7,
+## and round counts greater than 7 to the nearest 5
 
 rounding <- function(vars) {
-  case_when(vars == 0 ~ 0,
-            vars > 7 ~ round(vars / 5) * 5)
+  case_when(
+    vars == 0 ~ 0,
+    vars > 7 ~ round(vars / 5) * 5
+  )
 }
 
+# Number of individuals with non-missing values
+
+safe_n <- function(x) {
+  rounding(sum(!is.na(x)))
+}
+
+# Median
+
+## suppress where based on seven or fewer individuals
+
+safe_median <- function(x) {
+
+  if (sum(!is.na(x)) <= 7) {
+    return(NA_real_)
+  }
+
+  median(x, na.rm = TRUE)
+}
+
+# Mean
+
+## suppress where based on seven or fewer individuals
+
+safe_mean <- function(x) {
+
+  if (sum(!is.na(x)) <= 7) {
+    return(NA_real_)
+  }
+
+  mean(x, na.rm = TRUE)
+}
+
+# Standard deviation
+
+## suppress where based on seven or fewer individuals
+
+safe_sd <- function(x) {
+
+  if (sum(!is.na(x)) <= 7) {
+    return(NA_real_)
+  }
+
+  sd(x, na.rm = TRUE)
+}
+
+# Quantiles
+
+## suppress where based on seven or fewer individuals
+
+safe_quantile <- function(x, prob) {
+
+  if (sum(!is.na(x)) <= 7) {
+    return(NA_real_)
+  }
+
+  quantile(
+    x,
+    probs = prob,
+    na.rm = TRUE,
+    names = FALSE
+  )
+}
+
+# Total number of migration-related codes
+
+## suppress where seven or fewer individuals contribute
+## at least one migration-related code
+##
+## this prevents the release of a large number of clinical
+## codes contributed by a small number of individuals
+
+safe_total_codes <- function(x) {
+
+  n_contributing <- sum(x > 0, na.rm = TRUE)
+
+  if (n_contributing == 0 && all(!is.na(x))) {
+    return(0)
+  }
+
+  if (n_contributing <= 7) {
+    return(NA_real_)
+  }
+
+  rounding(sum(x, na.rm = TRUE))
+}
+
+# #############################################################################
+# Summarise migration coding by migration status
+# #############################################################################
+
 migration_coding_summary <- cohort %>%
-  pivot_longer(
-    cols = all_of(mig_vars),
-    names_to = "migration_scheme",
-    values_to = "migration_status"
-  ) %>%
-  group_by(migration_scheme, migration_status) %>%
+  group_by(migration_status = mig_status_3_cat_withdoe) %>%
   summarise(
+
+    # Total number of individuals in each migration status group
+
     n = rounding(n()),
 
-    total_migration_codes_withdoe = rounding(sum(number_of_migration_codes_withdoe)),
-    median_migration_codes_withdoe = median(number_of_migration_codes_withdoe, na.rm = TRUE),
-    q25_migration_codes_withdoe = quantile(number_of_migration_codes_withdoe, 0.25, na.rm = TRUE),
-    q75_migration_codes_withdoe = quantile(number_of_migration_codes_withdoe, 0.75, na.rm = TRUE),
-    mean_migration_codes_withdoe = mean(number_of_migration_codes_withdoe, na.rm = TRUE),
-    sd_migration_codes_withdoe = sd(number_of_migration_codes_withdoe, na.rm = TRUE),
+    # Number of individuals with at least one migration-related code
+    # (including date of UK entry codes)
 
-    median_time_from_1st_pracreg_first_migration_code_days_withdoe = median(time_from_1st_pracreg_first_migration_code_days_withdoe, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_migration_code_days_withdoe = quantile(time_from_1st_pracreg_first_migration_code_days_withdoe, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_migration_code_days_withdoe = quantile(time_from_1st_pracreg_first_migration_code_days_withdoe, 0.75, na.rm = TRUE),
+    n_with_migration_codes_withdoe = rounding(
+      sum(number_of_migration_codes_withdoe > 0, na.rm = TRUE)
+    ),
 
-    median_time_from_1st_pracreg_first_migration_code_months_withdoe = median(time_from_1st_pracreg_first_migration_code_months_withdoe, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_migration_code_months_withdoe = quantile(time_from_1st_pracreg_first_migration_code_months_withdoe, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_migration_code_months_withdoe = quantile(time_from_1st_pracreg_first_migration_code_months_withdoe, 0.75, na.rm = TRUE),
+    # Total number of migration-related codes
+    # (including date of UK entry codes)
 
-    median_time_from_birth_first_migration_code_days_withdoe = median(time_from_birth_first_migration_code_days_withdoe, na.rm = TRUE),
-    q25_time_from_birth_first_migration_code_days_withdoe = quantile(time_from_birth_first_migration_code_days_withdoe, 0.25, na.rm = TRUE),
-    q75_time_from_birth_first_migration_code_days_withdoe = quantile(time_from_birth_first_migration_code_days_withdoe, 0.75, na.rm = TRUE),
+    total_migration_codes_withdoe = safe_total_codes(
+      number_of_migration_codes_withdoe
+    ),
 
-    median_time_from_birth_first_migration_code_months_withdoe = median(time_from_birth_first_migration_code_months_withdoe, na.rm = TRUE),
-    q25_time_from_birth_first_migration_code_months_withdoe = quantile(time_from_birth_first_migration_code_months_withdoe, 0.25, na.rm = TRUE),
-    q75_time_from_birth_first_migration_code_months_withdoe = quantile(time_from_birth_first_migration_code_months_withdoe, 0.75, na.rm = TRUE),
+    # Distribution of the number of migration-related codes
+    # among all individuals in each migration status group
+    #
+    # Individuals with zero migration-related codes are included
 
-    # Country of birth
-    median_time_from_1st_pracreg_first_cob_code_days = median(time_from_1st_pracreg_first_cob_code_days, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_cob_code_days = quantile(time_from_1st_pracreg_first_cob_code_days, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_cob_code_days = quantile(time_from_1st_pracreg_first_cob_code_days, 0.75, na.rm = TRUE),
+    across(
+      number_of_migration_codes_withdoe,
+      list(
+        n = ~ safe_n(.x),
+        median = ~ safe_median(.x),
+        q25 = ~ safe_quantile(.x, 0.25),
+        q75 = ~ safe_quantile(.x, 0.75),
+        mean = ~ safe_mean(.x),
+        sd = ~ safe_sd(.x)
+      ),
+      .names = "{.fn}_{.col}"
+    ),
 
-    median_time_from_1st_pracreg_first_cob_code_months = median(time_from_1st_pracreg_first_cob_code_months, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_cob_code_months = quantile(time_from_1st_pracreg_first_cob_code_months, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_cob_code_months = quantile(time_from_1st_pracreg_first_cob_code_months, 0.75, na.rm = TRUE),
+    # Distribution of the number of migration-related codes
+    # among individuals with at least one migration-related code
+    #
+    # Individuals with zero migration-related codes are excluded
 
-    # English language
-    median_time_from_1st_pracreg_first_language_code_days = median(time_from_1st_pracreg_first_language_code_days, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_language_code_days = quantile(time_from_1st_pracreg_first_language_code_days, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_language_code_days = quantile(time_from_1st_pracreg_first_language_code_days, 0.75, na.rm = TRUE),
+    across(
+      number_of_migration_codes_withdoe,
+      list(
+        median = ~ safe_median(.x[.x > 0 & !is.na(.x)]),
+        q25 = ~ safe_quantile(.x[.x > 0 & !is.na(.x)], 0.25),
+        q75 = ~ safe_quantile(.x[.x > 0 & !is.na(.x)], 0.75),
+        mean = ~ safe_mean(.x[.x > 0 & !is.na(.x)]),
+        sd = ~ safe_sd(.x[.x > 0 & !is.na(.x)])
+      ),
+      .names = "{.fn}_{.col}_among_coded"
+    ),
 
-    median_time_from_1st_pracreg_first_language_code_months = median(time_from_1st_pracreg_first_language_code_months, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_language_code_months = quantile(time_from_1st_pracreg_first_language_code_months, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_language_code_months = quantile(time_from_1st_pracreg_first_language_code_months, 0.75, na.rm = TRUE),
+    # Distribution of time to first migration code
+    #
+    # Summary statistics are calculated among individuals
+    # with non-missing values for each timing variable
+    #
+    # The number of individuals contributing to each summary
+    # statistic is also reported
 
-    # Interpreter
-    median_time_from_1st_pracreg_first_interpreter_code_days = median(time_from_1st_pracreg_first_interpreter_code_days, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_interpreter_code_days = quantile(time_from_1st_pracreg_first_interpreter_code_days, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_interpreter_code_days = quantile(time_from_1st_pracreg_first_interpreter_code_days, 0.75, na.rm = TRUE),
-
-    median_time_from_1st_pracreg_first_interpreter_code_months = median(time_from_1st_pracreg_first_interpreter_code_months, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_interpreter_code_months = quantile(time_from_1st_pracreg_first_interpreter_code_months, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_interpreter_code_months = quantile(time_from_1st_pracreg_first_interpreter_code_months, 0.75, na.rm = TRUE),
-
-    # Immigration status excluding refugee/asylum
-    median_time_from_1st_pracreg_first_immig_status_excl_refugee_code_days = median(time_from_1st_pracreg_first_immig_status_excl_refugee_code_days, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_immig_status_excl_refugee_code_days = quantile(time_from_1st_pracreg_first_immig_status_excl_refugee_code_days, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_immig_status_excl_refugee_code_days = quantile(time_from_1st_pracreg_first_immig_status_excl_refugee_code_days, 0.75, na.rm = TRUE),
-
-    median_time_from_1st_pracreg_first_immig_status_excl_refugee_code_months = median(time_from_1st_pracreg_first_immig_status_excl_refugee_code_months, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_immig_status_excl_refugee_code_months = quantile(time_from_1st_pracreg_first_immig_status_excl_refugee_code_months, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_immig_status_excl_refugee_code_months = quantile(time_from_1st_pracreg_first_immig_status_excl_refugee_code_months, 0.75, na.rm = TRUE),
-
-    # Refugee and asylum
-    median_time_from_1st_pracreg_first_refugee_code_days = median(time_from_1st_pracreg_first_refugee_code_days, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_refugee_code_days = quantile(time_from_1st_pracreg_first_refugee_code_days, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_refugee_code_days = quantile(time_from_1st_pracreg_first_refugee_code_days, 0.75, na.rm = TRUE),
-
-    median_time_from_1st_pracreg_first_refugee_code_months = median(time_from_1st_pracreg_first_refugee_code_months, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_refugee_code_months = quantile(time_from_1st_pracreg_first_refugee_code_months, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_refugee_code_months = quantile(time_from_1st_pracreg_first_refugee_code_months, 0.75, na.rm = TRUE),
-
-    # Trafficking
-    median_time_from_1st_pracreg_first_trafficking_code_days = median(time_from_1st_pracreg_first_trafficking_code_days, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_trafficking_code_days = quantile(time_from_1st_pracreg_first_trafficking_code_days, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_trafficking_code_days = quantile(time_from_1st_pracreg_first_trafficking_code_days, 0.75, na.rm = TRUE),
-
-    median_time_from_1st_pracreg_first_trafficking_code_months = median(time_from_1st_pracreg_first_trafficking_code_months, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_trafficking_code_months = quantile(time_from_1st_pracreg_first_trafficking_code_months, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_trafficking_code_months = quantile(time_from_1st_pracreg_first_trafficking_code_months, 0.75, na.rm = TRUE),
-
-    # UK country of birth
-    median_time_from_1st_pracreg_first_uk_cob_code_days = median(time_from_1st_pracreg_first_uk_cob_code_days, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_uk_cob_code_days = quantile(time_from_1st_pracreg_first_uk_cob_code_days, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_uk_cob_code_days = quantile(time_from_1st_pracreg_first_uk_cob_code_days, 0.75, na.rm = TRUE),
-
-    median_time_from_1st_pracreg_first_uk_cob_code_months = median(time_from_1st_pracreg_first_uk_cob_code_months, na.rm = TRUE),
-    q25_time_from_1st_pracreg_first_uk_cob_code_months = quantile(time_from_1st_pracreg_first_uk_cob_code_months, 0.25, na.rm = TRUE),
-    q75_time_from_1st_pracreg_first_uk_cob_code_months = quantile(time_from_1st_pracreg_first_uk_cob_code_months, 0.75, na.rm = TRUE),
+    across(
+      all_of(timing_vars),
+      list(
+        n = ~ safe_n(.x),
+        median = ~ safe_median(.x),
+        q25 = ~ safe_quantile(.x, 0.25),
+        q75 = ~ safe_quantile(.x, 0.75)
+      ),
+      .names = "{.fn}_{.col}"
+    ),
 
     .groups = "drop"
   )
 
-dir_create(path_dir(output_file))
-write_csv(migration_coding_summary, path = output_file)
+# #############################################################################
+# Reshape summary table into long format
+# #############################################################################
+
+# Separate the name of each variable from its summary statistic
+# to facilitate the production of tables and figures
+
+migration_coding_summary_long <- migration_coding_summary %>%
+
+  pivot_longer(
+    cols = -migration_status,
+    names_to = "measure",
+    values_to = "value"
+  ) %>%
+
+  mutate(
+
+    # Identify summary statistic
+
+    statistic = case_when(
+      measure == "n" ~ "n",
+      TRUE ~ str_extract(measure, "^[^_]+")
+    ),
+
+    # Identify variable being summarised
+
+    variable = case_when(
+      measure == "n" ~ "population",
+      TRUE ~ str_remove(measure, "^[^_]+_")
+    )
+
+  ) %>%
+
+  select(
+    migration_status,
+    variable,
+    statistic,
+    value
+  )
+
+# #############################################################################
+# Export summary table
+# #############################################################################
+
+write_csv(
+  migration_coding_summary_long,
+  output_file
+)
