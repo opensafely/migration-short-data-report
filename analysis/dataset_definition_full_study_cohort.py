@@ -92,11 +92,26 @@ dataset.sex = patients.sex
 ## ethnicity
 
 latest_ethnicity_code = (
-    clinical_events.where(clinical_events.snomedct_code.is_in(codelists.ethnicity_16_level_codelist))
-    .where(clinical_events.date.is_on_or_before(study_end_date)) 
+    clinical_events
+    .where(
+        clinical_events.snomedct_code.is_in(
+            codelists.ethnicity_16_level_codelist
+        )
+    )
+    .where(
+        clinical_events.date.is_on_or_between(
+            patients.date_of_birth, study_end_date
+        )
+    )
+    .where(
+        clinical_events.date.is_on_or_before(date_of_death)
+        | date_of_death.is_null()
+    )
     .sort_by(clinical_events.date)
     .last_for_patient()
-    .snomedct_code)
+    .snomedct_code
+)
+
 dataset.latest_ethnicity_code = latest_ethnicity_code
 
 latest_ethnicity_16_level_group = latest_ethnicity_code.to_category(
@@ -164,6 +179,69 @@ for name, indicator in migrant_indicators.items():
 dataset.mig_status_3_cat_withdoe = migration_status_variables.build_mig_status_3_cat_withdoe(
     migrant_indicators)
 
+# Conflicting migration information among non-migrants
+
+uk = migrant_indicators["born_in_uk"]
+migrant = migrant_indicators["any_migrant"]
+doe = migrant_indicators["date_of_uk_entry"]
+
+migration_evidence = migrant | doe
+
+# UK birth overrides any recorded migration evidence
+dataset.uk_birth_overrides_migration = (
+    uk & migration_evidence
+)
+
+# UK birth and non-UK birth
+dataset.uk_birth_and_non_uk_birth = (
+    uk & migrant_indicators["not_born_in_uk"]
+)
+
+# UK birth and immigration status
+dataset.uk_birth_and_immig_status = (
+    uk & migrant_indicators["immig_status_excl_refugee_asylum"]
+)
+
+# UK birth and refugee/asylum status
+dataset.uk_birth_and_refugee_asylum = (
+    uk & migrant_indicators["refugee_asylum_status"]
+)
+
+# UK birth and English not main language
+dataset.uk_birth_and_language = (
+    uk & migrant_indicators["english_not_main_language"]
+)
+
+# UK birth and interpreter requirement
+dataset.uk_birth_and_interpreter = (
+    uk & migrant_indicators["interpreter_required"]
+)
+
+# UK birth and trafficking
+dataset.uk_birth_and_trafficking = (
+    uk & migrant_indicators["trafficking"]
+)
+
+# UK birth and date of UK entry
+dataset.uk_birth_and_doe = (
+    uk & doe
+)
+
+british = migrant_indicators["british_ethnicities"]
+
+dataset.reason_for_non_migrant_classification = case(
+    when(uk & migration_evidence)
+        .then("UK birth with migration evidence"),
+
+    when(uk & ~migration_evidence)
+        .then("UK birth without migration evidence"),
+
+    when(~uk & british & ~migration_evidence)
+        .then("British ethnicity only"),
+
+    otherwise="Not classified as non-migrant"
+)
+
 # first migration code with no date restrictions 
 
 date_of_first_migration_code_no_restrictions = (
@@ -204,8 +282,6 @@ number_of_migration_codes_withdoe = (
             .count_for_patient()
 )
 dataset.number_of_migration_codes_withdoe = number_of_migration_codes_withdoe
-
-# date of entry to the UK (SNOMED CT code: 860021000000109)
 
 ## has date of entry to the UK code 
 
@@ -248,10 +324,10 @@ dataset.temporality_of_date_of_uk_entry_code = case(
 
 ## number of individuals with a date of entry code and any other migration-related code 
 
-dataset.date_of_entry_and_other_migration_code = case(
-    when((has_date_of_uk_entry == True) & (number_of_migration_codes > 0)).then("True"),
-    otherwise="False"
+dataset.date_of_entry_and_other_migration_code = (
+    has_date_of_uk_entry & (number_of_migration_codes > 0)
 )
+
 
 # time from first practice registration to first migration code 
 

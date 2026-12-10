@@ -33,14 +33,6 @@ actions:
       moderately_sensitive:
         csv: output/tables/demographics_full_study_cohort_3cat_withdoe.csv
 
-  # generate_demographics_full_study_table_6cat_withdoe:
-  #   run: r:v2 analysis/process_full_cohort_data.R output/tables/demographics_full_study_cohort_6cat_withdoe.csv mig_status_6_cat_withdoe
-  #   needs:
-  #   - generate_full_study_cohort
-  #   outputs:
-  #     moderately_sensitive:
-  #       csv: output/tables/demographics_full_study_cohort_6cat_withdoe.csv
-
   generate_demographics_full_study_table_migration_types:
     run: r:v2 analysis/process_full_cohort_data_migration_types.R 
     needs:
@@ -48,14 +40,6 @@ actions:
     outputs:
       moderately_sensitive:
         csv: output/tables/demographics_full_study_cohort_migration_types.csv
-
-  # generate_demographics_uk_entry_cohort:
-  #   run: r:v2 analysis/process_date_of_uk_entry_cohort.R 
-  #   needs:
-  #   - generate_full_study_cohort
-  #   outputs:
-  #     moderately_sensitive:
-  #       csv: output/tables/demographics_date_of_uk_entry_and_no_other_migration_info_cohort.csv
 
   generate_demographics_census_2011_study_table_mig_3cat_withdoe:
     run: r:v2 analysis/process_census_cohort_data.R output/cohorts/census_2011_study_cohort.arrow output/tables/demographics_census_2011_cohort_3cat_withdoe.csv mig_status_3_cat_withdoe
@@ -65,14 +49,6 @@ actions:
       moderately_sensitive:
         csv: output/tables/demographics_census_2011_cohort_3cat_withdoe.csv
 
-  # generate_demographics_census_2011_study_table_mig_6cat_withdoe:
-  #   run: r:v2 analysis/process_census_cohort_data.R output/cohorts/census_2011_study_cohort.arrow output/tables/demographics_census_2011_cohort_6cat_withdoe.csv mig_status_6_cat_withdoe
-  #   needs:
-  #   - generate_dataset_for_census_2011
-  #   outputs:
-  #     moderately_sensitive:
-  #       csv: output/tables/demographics_census_2011_cohort_6cat_withdoe.csv
-
   generate_demographics_census_2021_study_table_3cat_withdoe:
     run: r:v2 analysis/process_census_cohort_data.R output/cohorts/census_2021_study_cohort.arrow output/tables/demographics_census_2021_cohort_3cat_withdoe.csv mig_status_3_cat_withdoe
     needs:
@@ -80,14 +56,6 @@ actions:
     outputs:
       moderately_sensitive:
         csv: output/tables/demographics_census_2021_cohort_3cat_withdoe.csv
-  
-  # generate_demographics_census_2021_study_table_6cat_withdoe:
-  #   run: r:v2 analysis/process_census_cohort_data.R output/cohorts/census_2021_study_cohort.arrow output/tables/demographics_census_2021_cohort_6cat_withdoe.csv mig_status_6_cat_withdoe
-  #   needs:
-  #   - generate_dataset_for_census_2021
-  #   outputs:
-  #     moderately_sensitive:
-  #       csv: output/tables/demographics_census_2021_cohort_6cat_withdoe.csv
 
   generate_age_summary_census_2011_mig_3cat_withdoe:
     run: r:v2 analysis/census_cohort_age_summary.R output/cohorts/census_2011_study_cohort.arrow output/tables/age_summary_census_2011_cohort_3cat_withdoe.csv mig_status_3_cat_withdoe
@@ -126,12 +94,6 @@ actions:
     outputs:
       moderately_sensitive:
         csv: output/tables/annual_counts/3cat_withdoe/*.csv 
-  
-  # generate_annual_migrant_counts_6cat_withdoe:
-  #   run: ehrql:v1 generate-measures analysis/generate_annual_migrant_counts_6cat_withdoe.py --output output/tables/annual_counts/6cat_withdoe/:csv
-  #   outputs:
-  #     moderately_sensitive:
-  #       csv: output/tables/annual_counts/6cat_withdoe/*.csv
 
   generate_annual_migrant_counts_migration_status_types:
     run: ehrql:v1 generate-measures analysis/generate_annual_migrant_counts_migration_status_types.py --output output/tables/annual_counts/migration_status_types/:csv
@@ -148,12 +110,13 @@ actions:
         csv: output/tables/migration_coding_summary.csv
 
   generate_migration_code_combinations_summary:
-    run: r:v2 analysis/migration_coding_combinations.R
+    run: r:v2 analysis/migration_coding_combinations.r
     needs:
     - generate_full_study_cohort
     outputs:
       moderately_sensitive:
-        csv: output/tables/migration_code_combinations_summary.csv
+        combinations_csv: output/tables/migration_code_combinations_summary.csv
+        indicators_csv: output/tables/migration_indicator_summary.csv
 
   generate_date_variable_checks_summary:
     run: r:v2 analysis/date_variable_checks.R
@@ -190,3 +153,11 @@ actions:
     outputs:
       moderately_sensitive:
         csv: output/tables/summary_migration_coding_without_restrictions_by_mig_status.csv
+
+  generate_summary_non_migrant_conflicting_information:
+    run: r:v2 analysis/summary_non_migrant_conflicting_information.r
+    needs:
+    - generate_full_study_cohort
+    outputs:
+      moderately_sensitive:
+        csv: output/tables/non_migrant_conflicting_information.csv
