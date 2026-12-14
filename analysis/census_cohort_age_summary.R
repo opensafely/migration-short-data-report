@@ -63,7 +63,8 @@ totals <- cohort %>%
   group_by(migration_status) %>%
   count(migration_status,
         name = "n") %>%
-  mutate(n_rounded_redacted = rounding(n))
+  mutate(n_rounded_redacted = rounding(n)) %>%
+  select(-n)
 
 table_median_iqr <- table_median_iqr %>%
   left_join(totals, by = "migration_status")

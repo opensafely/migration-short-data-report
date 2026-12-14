@@ -39,6 +39,8 @@ output_file <- "output/tables/migration_coding_summary.csv"
 # Import dataset
 
 cohort <- read_feather(cohort_file) %>%
+rename(
+    migrant_or_non_migrant_related_codes = number_of_migration_codes_withdoe) %>%
   mutate(
     across(
       where(is.ordered),
@@ -169,20 +171,20 @@ migration_coding_summary <- cohort %>%
 
     # Total number of individuals in each migration status group
 
-    n = rounding(n()),
+    n_overall = rounding(n()),
 
     # Number of individuals with at least one migration-related code
     # (including date of UK entry codes)
 
-    n_with_migration_codes_withdoe = rounding(
-      sum(number_of_migration_codes_withdoe > 0, na.rm = TRUE)
+    n_number_people_with_codes = rounding(
+      sum(migrant_or_non_migrant_related_codes > 0, na.rm = TRUE)
     ),
 
     # Total number of migration-related codes
     # (including date of UK entry codes)
 
-    total_migration_codes_withdoe = safe_total_codes(
-      number_of_migration_codes_withdoe
+    total_number_of_codes = safe_total_codes(
+      migrant_or_non_migrant_related_codes
     ),
 
     # Distribution of the number of migration-related codes
@@ -191,7 +193,7 @@ migration_coding_summary <- cohort %>%
     # Individuals with zero migration-related codes are included
 
     across(
-      number_of_migration_codes_withdoe,
+      migrant_or_non_migrant_related_codes,
       list(
         n = ~ safe_n(.x),
         median = ~ safe_median(.x),
@@ -209,7 +211,7 @@ migration_coding_summary <- cohort %>%
     # Individuals with zero migration-related codes are excluded
 
     across(
-      number_of_migration_codes_withdoe,
+      migrant_or_non_migrant_related_codes,
       list(
         median = ~ safe_median(.x[.x > 0 & !is.na(.x)]),
         q25 = ~ safe_quantile(.x[.x > 0 & !is.na(.x)], 0.25),
@@ -269,9 +271,13 @@ migration_coding_summary_long <- migration_coding_summary %>%
     # Identify variable being summarised
 
     variable = case_when(
-      measure == "n" ~ "population",
+      measure == "number_overall" ~ "population",
       TRUE ~ str_remove(measure, "^[^_]+_")
-    )
+    ),
+
+    # Remove the _withdoe suffix from variable names
+
+    variable = str_remove(variable, "_withdoe$")
 
   ) %>%
 
